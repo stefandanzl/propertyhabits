@@ -37,7 +37,9 @@ export class HabitDataProcessor {
         while (current.isSameOrBefore(end)) {
             const expectedPath = generateDailyNotePath(current, this.settings);
             // filePaths.push(expectedPath);
-            const dateStr = current.format("YYYY-MM-DD");
+            const dateIso = current.format("YYYY-MM-DD");
+            // const dateStr = current.format("dddd, YYYY-MM-DD");
+            const dateStr = current.format("dddd, DD.MM.YYYY");
 
             const fileHandler = this.app.vault.getFileByPath(expectedPath);
 
@@ -71,6 +73,7 @@ export class HabitDataProcessor {
 
             habitData.push({
                 date: dateStr,
+                dateIso: dateIso,
                 filePath: expectedPath,
                 exists: fileExists,
                 habits: currHabits,

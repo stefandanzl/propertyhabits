@@ -209,7 +209,7 @@ export class HabitSidebarView extends ItemView {
                 indicator.onclick = () => this.plugin.dailyNotes.openDailyNote(filePath, habit.propertyName);
             } else {
                 // Double click for non-existing files (to create them)
-                indicator.ondblclick = () => this.plugin.dailyNotes.createDailyNote(day.date, filePath);
+                indicator.ondblclick = () => this.plugin.dailyNotes.createDailyNote(day.dateIso, filePath);
 
                 // Optionally add a different cursor style to indicate double-click required
                 indicator.style.cursor = "copy"; // "cell" or "crosshair" to indicate "create"
@@ -416,7 +416,7 @@ export class HabitSidebarView extends ItemView {
                         indicator.ariaLabel = `${day.date}: No data`;
                     }
                 } else {
-                    indicator.ondblclick = () => this.plugin.dailyNotes.createDailyNote(day.date, filePath);
+                    indicator.ondblclick = () => this.plugin.dailyNotes.createDailyNote(day.dateIso, filePath);
                     indicator.style.cursor = "copy";
 
                     indicator.addClass("missing");
@@ -461,7 +461,7 @@ export class HabitSidebarView extends ItemView {
                         cell.onclick = () => this.plugin.dailyNotes.openDailyNote(day.filePath, habit.propertyName);
                         cell.ariaLabel = `${day.date}: No data`;
                     } else {
-                        cell.ondblclick = () => this.plugin.dailyNotes.createDailyNote(day.date, day.filePath);
+                        cell.ondblclick = () => this.plugin.dailyNotes.createDailyNote(day.dateIso, day.filePath);
                         cell.ariaLabel = `${day.date}: No file - Double click to create note`;
                     }
                 }
@@ -476,7 +476,7 @@ export class HabitSidebarView extends ItemView {
                         cell.onclick = () => this.plugin.dailyNotes.openDailyNote(day.filePath, habit.propertyName);
                         cell.ariaLabel = `${day.date}: ${value}`;
                     } else {
-                        cell.ondblclick = () => this.plugin.dailyNotes.createDailyNote(day.date, day.filePath);
+                        cell.ondblclick = () => this.plugin.dailyNotes.createDailyNote(day.dateIso, day.filePath);
                         cell.ariaLabel = `${day.date}: No file - Double click to create note`;
                     }
                 });

@@ -43,6 +43,7 @@ export interface Habits {
 
 export interface DayData {
     date: string;
+    dateIso: string;
     filePath: string;
     exists: boolean;
     habits: Habits;
