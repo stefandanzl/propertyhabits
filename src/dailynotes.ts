@@ -137,6 +137,22 @@ export class DailyNotes {
                 // Register the listener BEFORE creating the file so the
                 // event isn't missed (no-op resolves quickly if Templater is absent)
                 const templaterDone = this.waitForTemplater();
+
+                // Ensure parent directory exists — Obsidian's vault.create()
+                // does not create intermediate directories, so we create them
+                // if they don't already exist
+                const parentDir = filepath.slice(0, filepath.lastIndexOf("/"));
+                if (parentDir) {
+                    const parentSegments = parentDir.split("/").filter((s) => s.length > 0);
+                    let currentPath = "";
+                    for (const segment of parentSegments) {
+                        currentPath = currentPath ? `${currentPath}/${segment}` : segment;
+                        if (!this.app.vault.getAbstractFileByPath(currentPath)) {
+                            await this.app.vault.createFolder(currentPath);
+                        }
+                    }
+                }
+
                 await this.app.vault.create(filepath, templateContent);
                 await templaterDone;
             };
@@ -265,16 +281,17 @@ export class DailyNotes {
 
     async goToPreviousDailyNote(newTab = false) {
         const activeFile = this.app.workspace.getActiveFile();
-        if (!activeFile) {
-            return;
-        }
-        if (!activeFile.path.startsWith(this.settings.baseDirectory)) {
-            new Notice("Active file is not in the daily notes directory.");
-            return;
-        }
-        const currentFileDate = window.moment(activeFile.path, this.settings.dateFormatPattern);
-        if (!currentFileDate.isValid()) {
-            return;
+        let currentFileDate: Moment = window.moment().startOf("day");
+
+        if (activeFile) {
+            if (activeFile.path.startsWith(this.settings.baseDirectory)) {
+                const parsedDate = window.moment(activeFile.path, this.settings.dateFormatPattern);
+                if (parsedDate.isValid()) {
+                    currentFileDate = parsedDate.startOf("day");
+                }
+            }
+            // Otherwise: not a daily-note path — fall through and default to today,
+            // which means "previous" resolves to yesterday
         }
 
         const previousDate = currentFileDate.clone().subtract(1, "day");
