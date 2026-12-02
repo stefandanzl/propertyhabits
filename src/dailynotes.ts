@@ -329,25 +329,25 @@ export class DailyNotes {
         ).open();
     }
 
-    async goToNextDailyNote() {
+    async goToNextDailyNote(newTab = false) {
         const activeFile = this.app.workspace.getActiveFile();
-        if (!activeFile) {
-            return;
-        }
+        let currentFileDate: Moment = window.moment().startOf("day");
 
-        if (!activeFile.path.startsWith(this.settings.baseDirectory)) {
-            return;
-        }
-
-        const currentFileDate = window.moment(activeFile.path, this.settings.dateFormatPattern);
-        if (!currentFileDate.isValid()) {
-            return;
+        if (activeFile) {
+            if (activeFile.path.startsWith(this.settings.baseDirectory)) {
+                const parsedDate = window.moment(activeFile.path, this.settings.dateFormatPattern);
+                if (parsedDate.isValid()) {
+                    currentFileDate = parsedDate.startOf("day");
+                }
+            }
+            // Otherwise: not a daily-note path — fall through and default to today,
+            // which means "next" resolves to tomorrow
         }
 
         const nextDate = currentFileDate.clone().add(1, "day");
         const adjacentNote = await this.getDailyNote(nextDate);
         if (adjacentNote) {
-            await this.app.workspace.getLeaf().openFile(adjacentNote);
+            await this.app.workspace.getLeaf(newTab).openFile(adjacentNote);
             return;
         }
 
@@ -373,7 +373,7 @@ export class DailyNotes {
                 if (action === "create") {
                     await this.createDailyNoteForDate(nextDate);
                 } else if (nextExisting) {
-                    await this.app.workspace.getLeaf().openFile(nextExisting);
+                    await this.app.workspace.getLeaf(newTab).openFile(nextExisting);
                 }
             }
         ).open();

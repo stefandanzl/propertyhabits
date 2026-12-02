@@ -37,12 +37,8 @@ export default class HabitTrackerPlugin extends Plugin {
 			this.activateView();
 		}); */
 
-        this.addRibbonIcon("arrow-left", "Go to previous daily note", (evt: MouseEvent) => {
-            if (evt.button === 2) {
-                evt.preventDefault();
-                this.dailyNotes.goToNextDailyNote();
-                return;
-            } else if (evt.button === 1) {
+        this.addRibbonIcon("step-back", "Go to previous daily note (yesterday)", (evt: MouseEvent) => {
+            if (evt.button === 1) {
                 evt.preventDefault();
                 this.app.workspace.openPopoutLeaf;
                 this.dailyNotes.goToPreviousDailyNote(true);
@@ -50,6 +46,17 @@ export default class HabitTrackerPlugin extends Plugin {
                 this.dailyNotes.goToPreviousDailyNote();
             }
         });
+
+        this.addRibbonIcon("step-forward", "Go to following daily note (tomorrow)", (evt: MouseEvent) => {
+            if (evt.button === 1) {
+                evt.preventDefault();
+                this.app.workspace.openPopoutLeaf;
+                this.dailyNotes.goToNextDailyNote(true);
+            } else {
+                this.dailyNotes.goToNextDailyNote();
+            }
+        });
+
 
         // Register settings tab
         this.addSettingTab(new HabitSettingsTab(this.app, this));
