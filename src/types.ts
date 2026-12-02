@@ -35,6 +35,7 @@ export interface PluginSettings {
     showNumberAsBattery: boolean;
     statusBarClickOpensPanel: boolean;
     customDailyNoteCommand: string;
+    sidepanelHoverDateFormat: string;
 }
 
 export interface Habits {
@@ -101,6 +102,7 @@ export const DEFAULT_SETTINGS: PluginSettings = {
     showNumberAsBattery: true,
     statusBarClickOpensPanel: true,
     customDailyNoteCommand: "",
+    sidepanelHoverDateFormat: "dddd, DD.MM.YYYY",
 };
 
 export const VIEW_TYPE_HABIT_TRACKER = "habit-tracker-view";

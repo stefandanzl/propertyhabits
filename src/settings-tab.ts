@@ -50,7 +50,7 @@ export class HabitSettingsTab extends PluginSettingTab {
 
         new Setting(section)
             .setName("Date Format Pattern")
-            .setDesc('Moment.js format pattern for your daily note structure (e.g., "YYYY/YYYY-MM/YYYY-MM-DD dd")')
+            .setDesc('Moment.js format pattern for your daily note structure')
             .addText((text) =>
                 text
                     .setPlaceholder("YYYY/YYYY-MM/YYYY-MM-DD dd")
@@ -63,13 +63,26 @@ export class HabitSettingsTab extends PluginSettingTab {
 
         new Setting(section)
             .setName("Daily Note Template")
-            .setDesc('Enter the path to your daily note template file (e.g., "Templates/Daily Note.md")')
+            .setDesc('Enter the path to your daily note template file')
             .addText((text) =>
                 text
                     .setPlaceholder("Templates/Daily Note.md")
                     .setValue(this.plugin.settings.dailyNoteTemplate)
                     .onChange(async (value) => {
                         this.plugin.settings.dailyNoteTemplate = value;
+                        await this.plugin.saveSettings();
+                    })
+            );
+
+        new Setting(section)
+            .setName("Sidepanel Hover Date Format")
+            .setDesc('Moment.js format pattern for dates shown on hover in the sidepanel')
+            .addText((text) =>
+                text
+                    .setPlaceholder("dddd, DD.MM.YYYY")
+                    .setValue(this.plugin.settings.sidepanelHoverDateFormat)
+                    .onChange(async (value) => {
+                        this.plugin.settings.sidepanelHoverDateFormat = value;
                         await this.plugin.saveSettings();
                     })
             );

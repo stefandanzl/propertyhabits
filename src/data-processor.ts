@@ -38,8 +38,7 @@ export class HabitDataProcessor {
             const expectedPath = generateDailyNotePath(current, this.settings);
             // filePaths.push(expectedPath);
             const dateIso = current.format("YYYY-MM-DD");
-            // const dateStr = current.format("dddd, YYYY-MM-DD");
-            const dateStr = current.format("dddd, DD.MM.YYYY");
+            const dateStr = current.format(this.settings.sidepanelHoverDateFormat);
 
             const fileHandler = this.app.vault.getFileByPath(expectedPath);
 
