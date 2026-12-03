@@ -687,3 +687,23 @@
 		background: #ffff00; /* High contrast yellow - keep as override */
 	}
 }
+
+/* =============================================================================
+   WEEKEND DIVIDER
+   Vertical line between Sunday and Monday in the habit grid
+   ============================================================================= */
+
+/* Weekend divider - vertical line element in the timeline grid */
+.timeline-divider {
+    width: 1px;
+    background: var(--background-modifier-border);
+    margin: 0 2px;
+    flex-shrink: 0;
+    display: block;
+}
+
+/* Hide divider when divider setting is disabled */
+.hide-week-divider .timeline-divider,
+.timeline-divider.hidden {
+    display: none;
+}

@@ -211,6 +211,17 @@ export class HabitSettingsTab extends PluginSettingTab {
                     await this.plugin.refreshView();
                 })
             );
+
+        new Setting(section)
+            .setName("Show Week Divider")
+            .setDesc("Show a vertical line between Sunday and Monday in the habit grid")
+            .addToggle((toggle) =>
+                toggle.setValue(this.plugin.settings.showWeekDivider).onChange(async (value) => {
+                    this.plugin.settings.showWeekDivider = value;
+                    await this.plugin.saveSettings();
+                    await this.plugin.refreshView();
+                })
+            );
     }
 
     private renderHabitsSection(container: HTMLElement) {

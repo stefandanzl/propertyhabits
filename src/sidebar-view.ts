@@ -1,5 +1,5 @@
 import { ItemView, WorkspaceLeaf, Notice, TFile, moment, MarkdownView } from "obsidian";
-import { VIEW_TYPE_HABIT_TRACKER, TIME_SPANS, HabitData, HabitStats, HabitConfig } from "./types";
+import { VIEW_TYPE_HABIT_TRACKER, TIME_SPANS, HabitData, HabitStats, HabitConfig, DayData } from "./types";
 import { HabitDataProcessor } from "./data-processor";
 import { calculateHabitStats, getSuccessClass, extractMultitextValues, hasMultitextValue, extractOrderedMultitextValues, countGoalMatches } from "./utils";
 import type HabitTrackerPlugin from "./main";
@@ -58,6 +58,7 @@ export class HabitSidebarView extends ItemView {
 
         // Add class for red failures styling if enabled
         contentEl.toggleClass("show-failures-red", this.plugin.settings.showFailuresRed);
+        contentEl.toggleClass("hide-week-divider", !this.plugin.settings.showWeekDivider);
 
         // Header
         // this.renderHeader(contentEl);
@@ -73,12 +74,6 @@ export class HabitSidebarView extends ItemView {
         } else {
             this.renderHabits(contentEl, activeHabits);
         }
-    }
-
-    private renderHeader(container: HTMLElement) {
-        const header = container.createDiv("habit-tracker-header");
-        const title = header.createDiv("habit-tracker-title");
-        title.setText("Property Habits");
     }
 
     private renderTimeSpanSelector(container: HTMLElement) {
@@ -195,8 +190,20 @@ export class HabitSidebarView extends ItemView {
 
     private renderTimeline(container: HTMLElement, habit: HabitConfig, dateRange: string[]) {
         const timelineRow = container.createDiv("timeline-row");
+        let prevDay: DayData | undefined;
 
         this.habitData.forEach((day) => {
+            // Add weekend divider between Sunday and Monday
+            if (
+                prevDay &&
+                prevDay.dateIso &&
+                day.dateIso &&
+                window.moment(prevDay.dateIso).day() === 0 && // Sunday
+                window.moment(day.dateIso).day() === 1 // Monday
+            ) {
+                timelineRow.createDiv("timeline-divider");
+            }
+
             const indicator = timelineRow.createDiv("timeline-indicator");
             const value = day?.habits[habit.propertyName];
             const filePath = day?.filePath;
@@ -357,6 +364,7 @@ export class HabitSidebarView extends ItemView {
                     indicator.ariaLabel = `${day.date}: No file - Double click to create note`;
                 }
             }
+        prevDay = day;
         });
     }
 
@@ -395,7 +403,20 @@ export class HabitSidebarView extends ItemView {
             // Timeline row (indicators)
             const timelineRow = timelinesContainer.createDiv("timeline-row");
 
+            let prevDay: DayData | undefined;
+
             this.habitData.forEach((day) => {
+                // Add weekend divider between Sunday and Monday
+                if (
+                    prevDay &&
+                    prevDay.dateIso &&
+                    day.dateIso &&
+                    window.moment(prevDay.dateIso).day() === 0 && // Sunday
+                    window.moment(day.dateIso).day() === 1 // Monday
+                ) {
+                    timelineRow.createDiv("timeline-divider");
+                }
+
                 const indicator = timelineRow.createDiv("timeline-indicator");
                 const filePath = day?.filePath;
 
@@ -422,6 +443,8 @@ export class HabitSidebarView extends ItemView {
                     indicator.addClass("missing");
                     indicator.ariaLabel = `${day.date}: No file - Double click to create note`;
                 }
+
+                prevDay = day;
             });
         });
     }
@@ -449,7 +472,20 @@ export class HabitSidebarView extends ItemView {
         const tableContainer = container.createDiv("multitext-ordered-table-container");
 
         // Create a column for each day
+        let prevDay: DayData | undefined;
+
         this.habitData.forEach((day, dayIndex) => {
+            // Add weekend divider column between Sunday and Monday
+            if (
+                prevDay &&
+                prevDay.dateIso &&
+                day.dateIso &&
+                window.moment(prevDay.dateIso).day() === 0 && // Sunday
+                window.moment(day.dateIso).day() === 1 // Monday
+            ) {
+                tableContainer.createDiv("timeline-divider");
+            }
+
             const dayValues = orderedValues[dayIndex];
             const dayColumn = tableContainer.createDiv("multitext-ordered-day-column");
 
@@ -481,6 +517,8 @@ export class HabitSidebarView extends ItemView {
                     }
                 });
             }
+
+            prevDay = day;
         });
     }
 

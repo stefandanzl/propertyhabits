@@ -36,6 +36,7 @@ export interface PluginSettings {
     statusBarClickOpensPanel: boolean;
     customDailyNoteCommand: string;
     sidepanelHoverDateFormat: string;
+    showWeekDivider: boolean;
 }
 
 export interface Habits {
@@ -103,6 +104,7 @@ export const DEFAULT_SETTINGS: PluginSettings = {
     statusBarClickOpensPanel: true,
     customDailyNoteCommand: "",
     sidepanelHoverDateFormat: "dddd, DD.MM.YYYY",
+    showWeekDivider: true,
 };
 
 export const VIEW_TYPE_HABIT_TRACKER = "habit-tracker-view";
